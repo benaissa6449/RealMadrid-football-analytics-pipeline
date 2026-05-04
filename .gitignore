@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local virtual environments
+.env/
+env/
+venv/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Generated debug files
+fbref_debug.html
