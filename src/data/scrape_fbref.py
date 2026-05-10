@@ -1,16 +1,18 @@
 from io import StringIO
 from email import policy
 from email.parser import BytesParser
+from pathlib import Path
 
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup, Comment
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 URL = "https://fbref.com/en/squads/53a2f082/2025-2026/all_comps/Real-Madrid-Stats-All-Competitions"
-OUTPUT_FILE = "real_madrid_fbref_all_tables.xlsx"
-LOCAL_HTML_FILE = "fbref_page.html"
-LOCAL_MHTML_FILE = "Real Madrid Stats, All Competitions _ FBref.com.mhtml"
+OUTPUT_FILE = PROJECT_ROOT / "data" / "processed" / "real_madrid_fbref_all_tables.xlsx"
+LOCAL_HTML_FILE = PROJECT_ROOT / "data" / "raw" / "fbref_page.html"
+LOCAL_MHTML_FILE = PROJECT_ROOT / "data" / "raw" / "Real Madrid Stats, All Competitions _ FBref.com.mhtml"
 
 HEADERS = {
     "User-Agent": (

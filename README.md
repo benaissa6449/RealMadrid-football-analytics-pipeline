@@ -1,6 +1,6 @@
-# Extraction des donnees FBref - Real Madrid
+# Projet ML - Real Madrid FBref
 
-Ce projet contient un script Python permettant d'extraire les tableaux statistiques du Real Madrid depuis FBref et de les exporter dans un fichier Excel.
+Projet d'analyse statistique et d'apprentissage automatique sur les statistiques du Real Madrid extraites depuis FBref.
 
 ## Source des donnees
 
@@ -8,70 +8,114 @@ Les donnees proviennent de la page FBref suivante :
 
 https://fbref.com/en/squads/53a2f082/2025-2026/all_comps/Real-Madrid-Stats-All-Competitions
 
-Cette page regroupe les statistiques du Real Madrid pour la saison 2025-2026, toutes competitions confondues.
+FBref bloque souvent les requetes automatiques directes. La page a donc ete sauvegardee localement au format MHTML dans `data/raw/`, puis transformee en fichier Excel exploitable dans `data/processed/`.
 
-## Travail realise
-
-Le script `Scap_Data.py` realise les etapes suivantes :
-
-1. Lecture de la page FBref sauvegardee localement au format MHTML.
-2. Analyse du contenu HTML avec `BeautifulSoup`.
-3. Extraction des tableaux visibles dans la page.
-4. Extraction des tableaux caches dans les commentaires HTML, car FBref stocke souvent ses tableaux de cette maniere.
-5. Conversion des tableaux en DataFrames avec `pandas`.
-6. Nettoyage des colonnes complexes de type MultiIndex pour permettre l'export Excel.
-7. Export de tous les tableaux dans un fichier Excel, avec une feuille par tableau.
-
-## Fichiers importants
-
-- `Scap_Data.py` : script principal d'extraction.
-- `Real Madrid Stats, All Competitions _ FBref.com.mhtml` : page FBref sauvegardee depuis le navigateur.
-- `real_madrid_fbref_all_tables.xlsx` : fichier Excel genere contenant les tableaux extraits.
-
-## Pourquoi utiliser un fichier MHTML ?
-
-FBref bloque les requetes automatiques directes avec une erreur `403 Forbidden`. Pour contourner ce probleme proprement, la page a ete ouverte dans un navigateur puis sauvegardee localement au format MHTML.
-
-Le script lit donc le fichier local au lieu de scraper directement le site a chaque execution.
-
-## Environnement utilise
-
-Le projet a ete execute sous WSL avec un environnement virtuel Python.
-
-Creation et activation de l'environnement :
-
-```bash
-mkdir -p ~/.venvs
-python3 -m venv ~/.venvs/projet-ml
-source ~/.venvs/projet-ml/bin/activate
-```
-
-Installation des dependances :
-
-```bash
-python -m pip install pandas requests beautifulsoup4 lxml openpyxl
-```
-
-## Execution
-
-Depuis le dossier du projet :
-
-```bash
-python Scap_Data.py
-```
-
-Si l'extraction fonctionne, le script affiche le nombre de tableaux trouves puis genere le fichier :
+## Structure du projet
 
 ```text
-real_madrid_fbref_all_tables.xlsx
+.
+├── config/
+├── data/
+│   ├── external/
+│   ├── processed/
+│   │   └── real_madrid_fbref_all_tables.xlsx
+│   └── raw/
+│       └── Real Madrid Stats, All Competitions _ FBref.com.mhtml
+├── docs/
+│   └── Projet d'apprentissage automatique vf.pdf
+├── models/
+├── notebooks/
+│   ├── Projet_ML_Real_Madrid.ipynb
+│   └── Projet_ML_Real_Madrid.py
+├── reports/
+│   └── figures/
+├── src/
+│   ├── data/
+│   │   └── scrape_fbref.py
+│   ├── features/
+│   ├── models/
+│   └── visualization/
+├── tests/
+├── README.md
+├── requirements.txt
+└── .gitignore
 ```
 
-Dans l'execution realisee, le script a trouve 39 tableaux.
+## Installation
 
-## Bibliotheques utilisees
+```bash
+python -m pip install -r requirements.txt
+```
 
-- `requests` : recuperation eventuelle de la page web.
-- `BeautifulSoup` : analyse du HTML.
-- `pandas` : lecture des tableaux HTML et manipulation des donnees.
-- `openpyxl` : export des donnees au format Excel.
-- `lxml` : moteur de parsing HTML utilise par pandas.
+## Extraction des donnees
+
+Depuis la racine du projet :
+
+```bash
+python src/data/scrape_fbref.py
+```
+
+Le script lit prioritairement :
+
+- `data/raw/fbref_page.html`
+- `data/raw/Real Madrid Stats, All Competitions _ FBref.com.mhtml`
+
+Puis il genere :
+
+```text
+data/processed/real_madrid_fbref_all_tables.xlsx
+```
+
+## Notebook d'analyse
+
+Le livrable principal est :
+
+```text
+notebooks/Projet_ML_Real_Madrid.ipynb
+```
+
+Dans VS Code/Jupyter, selectionner le kernel :
+
+```text
+Python (.venv-win Real Madrid ML)
+```
+
+Si ce kernel n'apparait pas, l'enregistrer avec :
+
+```bash
+.\.venv-win\Scripts\python.exe -m ipykernel install --user --name real-madrid-ml-venv --display-name "Python (.venv-win Real Madrid ML)"
+```
+
+Il contient :
+
+- comprehension et nettoyage des donnees ;
+- analyse exploratoire avancee ;
+- modelisation statistique de reference ;
+- regressions lineaire et logistique from scratch ;
+- selection de variables, Ridge et Lasso ;
+- Random Forest, Gradient Boosting, SVM, k-NN et MLP ;
+- evaluation experimentale, robustesse et interpretation critique.
+
+La version script synchronisee est :
+
+```text
+notebooks/Projet_ML_Real_Madrid.py
+```
+
+Pour regenerer le notebook depuis le script :
+
+```bash
+python -m jupytext --to ipynb notebooks/Projet_ML_Real_Madrid.py
+```
+
+## Preparation MLflow
+
+Les futurs runs MLflow pourront etre stockes dans `mlruns/`, ignore par Git. Les modeles exportes pourront etre places dans `models/`, egalement ignore pour les formats lourds (`.pkl`, `.joblib`, `.onnx`, etc.).
+
+## Bonnes pratiques
+
+- Garder les donnees brutes dans `data/raw/` et ne jamais les modifier directement.
+- Ecrire les donnees nettoyees dans `data/processed/`.
+- Transformer progressivement le notebook en modules dans `src/features/` et `src/models/`.
+- Ajouter des tests dans `tests/` pour verifier le chargement des donnees et le preprocessing.
+- Ne pas versionner `.venv/`, `mlruns/`, les fichiers temporaires Office et les artefacts lourds.
